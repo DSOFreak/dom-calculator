@@ -61,7 +61,8 @@ The first two also passed on Alpine (musl, BusyBox ash, Lua 5.5.0).
 
 ## State
 
-Complete, except for the test with the real `/dev/dom` in the image.
+Complete. Runs on `/dev/dom` in `mueller-embedded-dom-image`: mouse, keyboard and the
+close button were tested there in Chromium.
 
 Known limits:
 
