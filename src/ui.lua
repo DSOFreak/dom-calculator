@@ -61,6 +61,15 @@ function UI.expression(tokens)
   return table.concat(out)
 end
 
+-- The end of a text that is longer than max characters. The mark matters: a number
+-- cut off without one would read as a different number.
+function UI.tail(text, max)
+  local length = utf8.len(text)
+  if length <= max then return text end
+  local start = utf8.offset(text, length - max + 2) -- 5.5 also returns the end
+  return "…" .. text:sub(start)
+end
+
 --------------------------------------------------------------------- window
 
 function UI.new(dom, engine)
@@ -74,7 +83,7 @@ end
 
 function UI:button(id, parent, class, name)
   -- Not a <button>: that would take the keyboard focus when clicked, and Enter
-  -- would then press it again. So the focus stays on the calculator.
+  -- would then press it again. This way the focus goes to root.
   self:element(id, "div", parent, class)
   self.dom:send("attr", id, "role", "button")
   if name then self.dom:send("attr", id, "aria-label", name) end
@@ -86,12 +95,14 @@ function UI:build()
   dom:send("title", "Calculator")
   for _, rules in ipairs(style) do dom:send("css", rules) end
 
-  self:element("calc", "div", "root", "calc")
-  dom:send("attr", "calc", "role", "group")
-  dom:send("attr", "calc", "aria-label", "Calculator")
-  dom:send("attr", "calc", "tabindex", "0")
-  dom:send("on", "calc", "keydown")
+  -- root gets the keyboard focus when the window is clicked; with a tabindex the
+  -- Tab key reaches it as well.
+  dom:send("attr", "root", "tabindex", "0")
+  dom:send("attr", "root", "role", "group")
+  dom:send("attr", "root", "aria-label", "Calculator")
+  dom:send("on", "root", "keydown")
 
+  self:element("calc", "div", "root", "calc")
   self:element("screen", "div", "calc", "screen")
   for i = HISTORY, 1, -1 do self:button("h" .. i, "screen", "past") end
   self:element("main", "div", "screen", "main")
@@ -115,11 +126,11 @@ function UI:render()
   local dom, engine = self.dom, self.engine
   for i = 1, HISTORY do
     local entry = engine.history[i]
-    dom:set("text", "h" .. i, entry and UI.expression(entry.tokens) .. " = "
-      .. UI.number(D.format(entry.value)) or "")
+    dom:set("text", "h" .. i, entry and UI.tail(UI.expression(entry.tokens)
+      .. " = " .. UI.number(D.format(entry.value)), 36) or "")
   end
 
-  local main = UI.expression(engine.tokens)
+  local main = UI.tail(UI.expression(engine.tokens), 40)
   if main == "" then main = "0" end
   local length = utf8.len(main)
   dom:set("class", "main", length <= 11 and "main" or length <= 19 and "main mid" or "main long")

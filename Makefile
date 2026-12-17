@@ -36,6 +36,6 @@ test-protocol:
 
 # In Chromium with the page code of ../linux-domio; skipped if either is missing.
 test-page:
-	$(NODE) tests/page.ts
+	$(NODE) --disable-warning=ExperimentalWarning tests/page.ts
 
 .PHONY: all install uninstall test test-engine test-protocol test-page

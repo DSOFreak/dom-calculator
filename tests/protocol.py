@@ -104,7 +104,7 @@ class Page:
 
     def type(self, keys):
         for key in keys:
-            self.send(f"event keydown calc {key}")
+            self.send(f"event keydown root {key}")
 
     def exits(self, status=0):
         out, err = self.process.communicate(timeout=TIMEOUT)
@@ -119,7 +119,7 @@ def test_calculation(command):
     page = Page(command)
     page.shows("0")
     assert page.title == "Calculator"
-    assert page.attributes["calc", "tabindex"] == "0"
+    assert page.attributes["root", "tabindex"] == "0"
     for label in "0123456789.%÷×−+=±C":
         assert label in page.text.values(), label
 
@@ -161,7 +161,7 @@ def test_split_input(command):
     """An event may arrive in pieces, and several events in one read."""
     page = Page(command)
     page.shows("0")
-    data = b"event keydown calc 4\nevent keydown calc 2\nevent click back \n"
+    data = b"event keydown root 4\nevent keydown root 2\nevent click back \n"
     for i in range(0, len(data), 5):
         os.write(page.fd, data[i:i + 5])
         time.sleep(0.005)
@@ -200,7 +200,7 @@ def test_write_error(lua):
     os.close(out_write)
     os.read(out_read, 65536)
     os.close(out_read)
-    os.write(in_write, b"event keydown calc 1\nevent keydown calc 2\n")
+    os.write(in_write, b"event keydown root 1\nevent keydown root 2\n")
     assert process.wait(TIMEOUT) == 0
     assert process.stderr.read() == b""
     os.close(in_write)

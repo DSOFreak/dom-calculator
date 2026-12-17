@@ -224,6 +224,9 @@ e = Engine.new(); e:press("bogus"); check("unknown key", #e.tokens, 0)
 check("number", UI.number("-1234567.891"), "−1\u{202F}234\u{202F}567.891")
 check("three digits", UI.number("123"), "123")
 
+check("tail", UI.tail("1 × 2 − 3", 5), "… − 3")
+check("tail of a short text", UI.tail("−1", 2), "−1")
+
 -- Decimal arithmetic against exact integers, and against binary floating point.
 math.randomseed(20261217)
 local function random_decimal()
