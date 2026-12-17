@@ -62,7 +62,7 @@ When the window is closed, the program gets `event close root` and returns. If t
 connection breaks, reading gives end of file and writing fails; the start script
 ignores `SIGPIPE`, so this too is an ordinary end.
 
-The complete list of commands and events is in the `linux-domio` repository.
+The complete list of commands and events is in the [linux-domio](https://github.com/DSOFreak/linux-domio) repository.
 
 ## Install
 
